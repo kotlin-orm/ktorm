@@ -283,7 +283,10 @@ internal class MetadataParser(resolver: Resolver, environment: SymbolProcessorEn
 
         stack.push(refClassName)
 
-        if (className == refClassName) {
+        // A circular reference exists if the referenced table is the table being parsed (className), or if it has
+        // already been visited along the current reference route (a cycle among the referenced tables that doesn't
+        // include className). The latter check prevents an infinite recursion (StackOverflowError) for such cycles.
+        if (className == refClassName || stack.count { it == refClassName } > 1) {
             val route = stack.asReversed().joinToString(separator = " --> ")
             val msg = "Circular reference is not allowed, current table: $className, reference route: $route."
             throw IllegalStateException(msg)

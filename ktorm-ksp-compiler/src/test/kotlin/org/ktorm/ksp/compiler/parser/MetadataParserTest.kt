@@ -303,4 +303,31 @@ class MetadataParserTest : BaseKspTest() {
             val manager: User
         }
     """.trimIndent())
+
+    @Test
+    fun testCircularReferenceNotIncludingRoot() = kspFailing("Circular reference is not allowed, current table: User, reference route: Profile --> Operator --> Profile", """
+        @Table
+        interface User : Entity<User> {
+            @PrimaryKey
+            val id: Int
+            @References
+            val profile: Profile
+        }
+
+        @Table
+        interface Profile : Entity<Profile> {
+            @PrimaryKey
+            val id: Int
+            @References
+            val operator: Operator
+        }
+
+        @Table
+        interface Operator : Entity<Operator> {
+            @PrimaryKey
+            val id: Int
+            @References
+            val profile: Profile
+        }
+    """.trimIndent())
 }
